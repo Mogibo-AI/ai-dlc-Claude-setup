@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI-DLC を始める前にやること</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;
+      background: #f0f4f8;
+      color: #333;
+      line-height: 1.7;
+    }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, #00695c 0%, #00897b 50%, #26a69a 100%);
+      color: #fff;
+      padding: 56px 24px 44px;
+      text-align: center;
+    }
+    .hero h1 { font-size: 2.2rem; font-weight: 700; margin-bottom: 12px; }
+    .hero .subtitle { font-size: 1.05rem; opacity: 0.9; max-width: 600px; margin: 0 auto 20px; }
+    .hero .chips { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .chip {
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.4);
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 0.82rem;
+    }
+
+    .container { max-width: 900px; margin: 0 auto; padding: 0 20px; }
+
+    section { padding: 44px 0; }
+    h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* PROGRESS BAR */
+    .progress-nav {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin: 32px 0;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .step-bubble {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .bubble-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1rem;
+      color: #fff;
+      background: #b2dfdb;
+    }
+    .bubble-circle.done { background: #00897b; }
+    .bubble-label {
+      font-size: 0.72rem;
+      margin-top: 6px;
+      text-align: center;
+      max-width: 80px;
+      color: #555;
+    }
+    .step-line {
+      flex: 1;
+      height: 3px;
+      background: #b2dfdb;
+      min-width: 24px;
+    }
+
+    /* TWO COLUMN */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    @media(max-width:640px){ .two-col { grid-template-columns: 1fr; } }
+
+    /* CARD */
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    .card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 14px; color: #00695c; }
+
+    /* TABLE */
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th { background: #00897b; color: #fff; padding: 9px 12px; text-align: left; }
+    td { padding: 8px 12px; border-bottom: 1px solid #e0f2f1; vertical-align: top; }
+    tr:nth-child(even) td { background: #f0faf9; }
+
+    /* CHECKLIST */
+    .checklist { list-style: none; padding: 0; }
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid #e0f2f1;
+      font-size: 0.9rem;
+    }
+    .checklist li:last-child { border-bottom: none; }
+    .check-box {
+      width: 22px;
+      height: 22px;
+      border: 2px solid #00897b;
+      border-radius: 4px;
+      flex-shrink: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+      margin-top: 1px;
+    }
+    .check-box.checked { background: #00897b; }
+    .check-box.checked::after { content: "✓"; color: #fff; font-size: 0.8rem; font-weight: 700; }
+    .check-label.done { text-decoration: line-through; color: #aaa; }
+
+    /* WARNING / TIP */
+    .tip-box {
+      background: #e0f2f1;
+      border-left: 4px solid #00897b;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin: 14px 0;
+      font-size: 0.88rem;
+      color: #004d40;
+    }
+    .warn-box {
+      background: #fff3e0;
+      border-left: 4px solid #ef6c00;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin: 14px 0;
+      font-size: 0.88rem;
+      color: #bf360c;
+    }
+
+    /* CODE BLOCK */
+    pre {
+      background: #1e2a35;
+      color: #cdd6f4;
+      border-radius: 8px;
+      padding: 16px;
+      font-family: "Courier New", monospace;
+      font-size: 0.82rem;
+      overflow-x: auto;
+      line-height: 1.6;
+      margin: 12px 0;
+    }
+    .kw { color: #89b4fa; }
+    .str { color: #a6e3a1; }
+    .cmt { color: #6c7086; }
+    .tag { color: #f5c2e7; }
+
+    /* COMPARISON */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media(max-width:600px){ .compare-grid { grid-template-columns: 1fr; } }
+    .compare-card {
+      border-radius: 10px;
+      padding: 20px;
+    }
+    .compare-card.green { background: #e8f5e9; border: 1px solid #a5d6a7; }
+    .compare-card.blue  { background: #e3f2fd; border: 1px solid #90caf9; }
+    .compare-card h4 { font-size: 1rem; font-weight: 700; margin-bottom: 10px; }
+    .compare-card.green h4 { color: #2e7d32; }
+    .compare-card.blue h4  { color: #1565c0; }
+    .compare-card ul { padding-left: 18px; font-size: 0.87rem; }
+    .compare-card li { margin-bottom: 5px; }
+
+    /* PHASE FLOW */
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .flow-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 16px;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+    }
+    .flow-num {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #00897b;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+    .flow-content h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 4px; }
+    .flow-content p { font-size: 0.85rem; color: #555; }
+    .flow-arrow {
+      text-align: center;
+      color: #b2dfdb;
+      font-size: 1.4rem;
+      line-height: 1;
+      padding: 4px 0;
+    }
+
+    footer {
+      background: #263238;
+      color: #b0bec5;
+      text-align: center;
+      padding: 24px;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>AI-DLC を始める前にやること</h1>
+  <p class="subtitle">プロジェクトを AI-DLC に渡す前に準備する2つのドキュメントと、実際に何を書けばいいかを解説します</p>
+  <div class="chips">
+    <span class="chip">ビジョンドキュメント</span>
+    <span class="chip">テクニカル環境ドキュメント</span>
+    <span class="chip">グリーンフィールド / ブラウンフィールド</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- OVERVIEW -->
+  <section>
+    <h2>🚀 全体の流れ</h2>
+    <div class="progress-nav">
+      <div class="step-bubble">
+        <div class="bubble-circle done">①</div>
+        <div class="bubble-label">ビジョンを書く</div>
+      </div>
+      <div class="step-line"></div>
+      <div class="step-bubble">
+        <div class="bubble-circle done">②</div>
+        <div class="bubble-label">技術環境を書く</div>
+      </div>
+      <div class="step-line"></div>
+      <div class="step-bubble">
+        <div class="bubble-circle done">③</div>
+        <div class="bubble-label">AI-DLC に渡す</div>
+      </div>
+      <div class="step-line"></div>
+      <div class="step-bubble">
+        <div class="bubble-circle done">④</div>
+        <div class="bubble-label">INCEPTION 承認</div>
+      </div>
+      <div class="step-line"></div>
+      <div class="step-bubble">
+        <div class="bubble-circle done">⑤</div>
+        <div class="bubble-label">CONSTRUCTION 承認</div>
+      </div>
+      <div class="step-line"></div>
+      <div class="step-bubble">
+        <div class="bubble-circle done">✓</div>
+        <div class="bubble-label">コード完成</div>
+      </div>
+    </div>
+    <div class="tip-box">
+      <strong>ポイント</strong>: ①②を用意してAI-DLCを起動すると、あとはAIが質問しながら自動的にフェーズを進めてくれます。<br>
+      最低限の情報でも始められますが、多く提供するほど質問回数が減り、スムーズに進みます。
+    </div>
+  </section>
+
+  <!-- STEP 1: VISION -->
+  <section>
+    <h2>📄 Step 1: ビジョンドキュメントを書く</h2>
+    <p style="margin-bottom:20px; color:#555; font-size:0.92rem;">「何を作り、なぜ作るか」をAIに伝えるドキュメントです。</p>
+
+    <div class="card">
+      <h3>必要なセクション</h3>
+      <table>
+        <thead>
+          <tr><th>セクション</th><th>書く内容</th><th>分量</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>エグゼクティブサマリー</strong></td><td>何を作るか・誰のためか・なぜ重要か</td><td>3〜5文</td></tr>
+          <tr><td><strong>問題ステートメント</strong></td><td>このプロジェクトが解決するビジネス課題</td><td>1〜2段落</td></tr>
+          <tr><td><strong>ターゲットユーザー</strong></td><td>誰が使うか、各ユーザータイプが何を必要とするか</td><td>表形式</td></tr>
+          <tr><td><strong>成功指標</strong></td><td>プロジェクトの成功をどう測定するか</td><td>測定可能な目標値の表</td></tr>
+          <tr><td><strong>フルスコープビジョン</strong></td><td>成熟した製品がなり得るすべて</td><td>機能エリアごと</td></tr>
+          <tr><td><strong>MVPスコープ（IN）</strong></td><td>最初のリリースに含まれる機能（理由付き）</td><td>表形式</td></tr>
+          <tr><td><strong>MVPスコープ（OUT）</strong></td><td>意図的に除外する機能（理由・対象フェーズ付き）</td><td>表形式</td></tr>
+          <tr><td><strong>リスク・オープンクエスチョン</strong></td><td>起こりうるリスクや未決定の事項</td><td>表・箇条書き</td></tr>
+        </tbody>
+      </table>
+
+      <div class="warn-box" style="margin-top:16px;">
+        <strong>重要</strong>: フルビジョン（将来の理想）とMVP（最初のリリース）を必ず分けて書いてください。MVPには明示的に「含まないもの」のリストも必要です（スコープクリープ防止）。
+      </div>
+    </div>
+
+    <div style="margin-top:20px;">
+      <h3 style="font-size:1.05rem; margin-bottom:12px;">最小限ビジョンの記述例</h3>
+      <pre><span class="cmt"># ビジョンドキュメント（最小版）</span>
+
+<span class="kw">## エグゼクティブサマリー</span>
+<span class="str">科学計算APIを構築します。研究者がHTTPリクエストで
+複雑な数式を計算できるようにするためです。既存の
+デスクトップツールではリモートから使いにくいという
+問題を解決します。</span>
+
+<span class="kw">## MVPスコープ（IN）</span>
+<span class="str">- 四則演算と累乗のAPIエンドポイント
+- 入力バリデーションとエラーレスポンス
+- 基本的な認証（APIキー）</span>
+
+<span class="kw">## MVPスコープ（OUT）</span>
+<span class="str">- グラフ描画機能（Phase 2で実装予定）
+- バッチ計算（Phase 2で実装予定）
+- 管理ダッシュボード（未定）</span>
+
+<span class="kw">## オープンクエスチョン</span>
+<span class="str">- レート制限は必要か？（SLA未定）
+- ログの保持期間は？（コンプライアンス確認中）</span></pre>
+    </div>
+  </section>
+
+  <!-- STEP 2: TECH ENV -->
+  <section>
+    <h2>⚙️ Step 2: テクニカル環境ドキュメントを書く</h2>
+    <p style="margin-bottom:20px; color:#555; font-size:0.92rem;">「どのツールを使うか・使わないか」をAIに伝えるドキュメントです。</p>
+
+    <div class="card">
+      <h3>必要なセクション</h3>
+      <table>
+        <thead>
+          <tr><th>セクション</th><th>書く内容</th><th>分量</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>言語</strong></td><td>必須・許可・禁止の言語（バージョン付き）</td><td>カテゴリごとの表</td></tr>
+          <tr><td><strong>フレームワーク・ライブラリ</strong></td><td>必須・推奨・禁止（理由と代替案付き）</td><td>カテゴリごとの表</td></tr>
+          <tr><td><strong>クラウドサービス</strong></td><td>使用可能・不可能なサービス（制約付き）</td><td>リストごとの表</td></tr>
+          <tr><td><strong>アーキテクチャとパターン</strong></td><td>APIスタイル・データパターン・プロジェクト構造</td><td>短いセクション</td></tr>
+          <tr><td><strong>セキュリティ</strong></td><td>認証・暗号化・入力バリデーション・シークレット管理</td><td>複数サブセクション</td></tr>
+          <tr><td><strong>テスト</strong></td><td>テスト種別・カバレッジ目標・ツール・CI/CDゲート</td><td>表</td></tr>
+          <tr><td><strong>サンプルコード</strong></td><td>エンドポイント・関数・テストの標準パターン</td><td>examples/ ディレクトリ</td></tr>
+        </tbody>
+      </table>
+
+      <div class="tip-box" style="margin-top:16px;">
+        <strong>最重要ポイント</strong>: 「禁止ライブラリ」には<strong>必ず理由と代替案</strong>を書いてください。ないとAIが意図を理解できず、誤った代替を選ぶ可能性があります。
+      </div>
+    </div>
+
+    <div style="margin-top:20px;">
+      <h3 style="font-size:1.05rem; margin-bottom:12px;">最小限テクニカル環境の記述例</h3>
+      <pre><span class="cmt"># テクニカル環境ドキュメント（最小版）</span>
+
+<span class="kw">## 言語・フレームワーク</span>
+<span class="str">- 言語: Python 3.11
+- パッケージマネージャー: pip + venv
+- Webフレームワーク: FastAPI
+- クラウド: AWS Lambda + API Gateway
+- テストフレームワーク: pytest</span>
+
+<span class="kw">## 禁止ライブラリ</span>
+<span class="str">| 禁止              | 理由                        | 代わりに使うもの     |
+|-------------------|-----------------------------|---------------------|
+| Flask             | 非同期非対応、型ヒント弱い   | FastAPI              |
+| requests          | 同期のみ                    | httpx (async)        |
+| os.system()       | インジェクションリスク       | subprocess.run()     |</span>
+
+<span class="kw">## セキュリティ基本</span>
+<span class="str">- 認証: APIキー（Authorizationヘッダー）
+- シークレット: AWS Secrets Manager（ハードコード禁止）
+- 入力バリデーション: Pydantic によるスキーマ検証</span>
+
+<span class="kw">## サンプルコード</span>
+<span class="str"># examples/endpoint_example.py 参照</span></pre>
+    </div>
+  </section>
+
+  <!-- MINIMUM VIABLE INPUT -->
+  <section>
+    <h2>⚡ 最小限インプット早見表</h2>
+    <div class="compare-grid">
+      <div class="compare-card green">
+        <h4>🌱 グリーンフィールド（新規）の最小限</h4>
+        <ul>
+          <li>何を作り誰のためか（1段落）</li>
+          <li>MVPの機能リスト（IN）</li>
+          <li>MVPに含めないもの（OUT）</li>
+          <li>オープンクエスチョン（任意・推奨）</li>
+          <li>言語とバージョン</li>
+          <li>パッケージマネージャー</li>
+          <li>Webフレームワーク（あれば）</li>
+          <li>クラウド / デプロイモデル</li>
+          <li>テストフレームワーク</li>
+          <li>禁止ライブラリ（理由・代替案付き）</li>
+          <li>セキュリティ基本（認証・シークレット）</li>
+          <li>サンプルコードパターン 1〜2個</li>
+        </ul>
+      </div>
+      <div class="compare-card blue">
+        <h4>🏗 ブラウンフィールド（既存）の最小限</h4>
+        <ul>
+          <li>現在のシステムが何をするか（1段落）</li>
+          <li>追加・変更する内容</li>
+          <li>今回のスコープIN機能</li>
+          <li>今回のスコープOUT機能</li>
+          <li><strong>変更してはいけないもの</strong>（重要）</li>
+          <li>オープンクエスチョン</li>
+          <li>既存スタック（言語・FW・DB・インフラ + バージョン）</li>
+          <li>追加するサービス・テーブル・コンポーネント</li>
+          <li>変更禁止のサービス・スキーマ・コントラクト</li>
+          <li>禁止パターン（理由・代替案付き）</li>
+          <li>既存システムの認証・シークレット管理</li>
+          <li><strong>既存コードからのサンプルコード</strong>（重要）</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tip-box" style="margin-top:16px;">
+      <strong>ブラウンフィールドの重要ポイント</strong>: 「変更してはいけないもの」と「既存コードからのサンプル」が特に重要です。AIが既存コードのパターンに合わせたコードを生成するために必要です。
+    </div>
+  </section>
+
+  <!-- AFTER SUBMIT -->
+  <section>
+    <h2>▶️ ドキュメントを渡した後の流れ</h2>
+    <div class="flow-steps">
+      <div class="flow-step">
+        <div class="flow-num">1</div>
+        <div class="flow-content">
+          <h4>ワークスペース検出</h4>
+          <p>AIが新規プロジェクトか既存コードかを自動判定します。前回の作業があれば再開します。</p>
+        </div>
+      </div>
+      <div class="flow-arrow">▼</div>
+      <div class="flow-step">
+        <div class="flow-num">2</div>
+        <div class="flow-content">
+          <h4>要件分析 + 質問</h4>
+          <p>ビジョンドキュメントを分析し、不明な点があれば専用の質問ファイルを作成します。<br>
+          <span style="font-size:0.82rem; color:#888;">質問はチャットではなくMarkdownファイル（questions.md）で行われます。文字（A, B, C...）で回答してください。</span></p>
+        </div>
+      </div>
+      <div class="flow-arrow">▼</div>
+      <div class="flow-step">
+        <div class="flow-num">3</div>
+        <div class="flow-content">
+          <h4>実行計画の提示 → あなたの承認</h4>
+          <p>どのステージを実行するかの計画を提示します。<strong>承認するまで次へ進みません。</strong><br>変更をリクエストしたり、スキップ予定のステージを追加することもできます。</p>
+        </div>
+      </div>
+      <div class="flow-arrow">▼</div>
+      <div class="flow-step">
+        <div class="flow-num">4</div>
+        <div class="flow-content">
+          <h4>設計フェーズ（必要に応じて）</h4>
+          <p>コンポーネント設計・NFR要件・インフラ設計などを行います。各ステージで承認が必要です。</p>
+        </div>
+      </div>
+      <div class="flow-arrow">▼</div>
+      <div class="flow-step">
+        <div class="flow-num">5</div>
+        <div class="flow-content">
+          <h4>コード生成（2段階）</h4>
+          <p><strong>Part 1</strong>: コード生成計画を作成し承認を得る<br>
+          <strong>Part 2</strong>: 承認された計画に従いコード・テスト・デプロイ成果物を生成する</p>
+        </div>
+      </div>
+      <div class="flow-arrow">▼</div>
+      <div class="flow-step">
+        <div class="flow-num">6</div>
+        <div class="flow-content">
+          <h4>ビルドとテスト手順書の生成</h4>
+          <p>ビルド手順書・ユニットテスト・統合テスト・パフォーマンステストの手順書を生成します。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL CHECKLIST -->
+  <section>
+    <h2>✅ 始める前の確認チェックリスト</h2>
+    <div class="two-col">
+      <div class="card">
+        <h3>ビジョンドキュメント</h3>
+        <ul class="checklist" id="vision-list">
+          <li>
+            <div class="check-box" onclick="toggle(this)"></div>
+            <span class="check-label">何を作り誰のためかが1段落でわかる</span>
+          </li>
+          <li>
+            <div class="check-box" onclick="toggle(this)"></div>
+            <span class="check-label">MVPに含める機能リストがある（IN）</span>
+          </li>
+          <li>
+            <div class="check-box" onclick="toggle(this)"></div>
+            <span class="check-label">MVPに含めない機能リストがある（OUT）</span>
+          </li>
+          <li>
+            <div class="check-box" onclick="toggle(this)"></div>
+            <span class="check-label">ターゲットユーザーが明確</span>
+          </li>
+          <li>
+            <div class="check-box" onclick="toggle(this)"></div>
+            <span class="check-label">オープンクエスチョンを書き出した</span>
+          </li>
+          <li>
+            <div class="check-box" onclick="toggle(this)"></div>
+            <span class="check-label">（ブラウンフィールド）変更禁止範囲を明記した</span>
+          </li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>テクニカル環境ドキュメント</h3>
+        <ul class="checklist">
+          <li>
+            <div class="check-box" onclick="toggle(this)"></div>
+            <span class="check-label">使用言語とバージョンを記載した</span>
+          </li>
+          <li>
+            <div class="check-box" onclick="toggle(this)"></div>
+            <span class="check-label">パッケージマネージャーを記載した</span>
+          </li>
+          <li>
+            <div class="check-box" onclick="toggle(this)"></div>
+            <span class="check-label">Webフレームワークを指定した</span>
+          </li>
+          <li>
+            <div class="check-box" onclick="toggle(this)"></div>
+            <span class="check-label">クラウド / デプロイモデルを記載した</span>
+          </li>
+          <li>
+            <div class="check-box" onclick="toggle(this)"></div>
+            <span class="check-label">禁止ライブラリに理由と代替案を書いた</span>
+          </li>
+          <li>
+            <div class="check-box" onclick="toggle(this)"></div>
+            <span class="check-label">セキュリティ基本（認証・シークレット）を記載した</span>
+          </li>
+          <li>
+            <div class="check-box" onclick="toggle(this)"></div>
+            <span class="check-label">サンプルコードを 1〜2個 用意した</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div style="margin-top:24px; background:#fff; border-radius:12px; padding:20px 24px; box-shadow:0 2px 8px rgba(0,0,0,0.07);">
+      <h3 style="font-size:1.05rem; margin-bottom:12px;">参考ドキュメント（公式）</h3>
+      <table>
+        <thead><tr><th>ファイル</th><th>内容</th></tr></thead>
+        <tbody>
+          <tr><td>vision-document-guide.md</td><td>ビジョンドキュメントの書き方（詳細版）</td></tr>
+          <tr><td>technical-environment-guide.md</td><td>テクニカル環境ドキュメントの書き方（詳細版）</td></tr>
+          <tr><td>example-vision-scientific-calculator-api.md</td><td>グリーンフィールドのビジョン例（フル版）</td></tr>
+          <tr><td>example-minimal-vision-scientific-calculator-api.md</td><td>グリーンフィールドのビジョン例（最小版）</td></tr>
+          <tr><td>example-minimal-vision-brownfield.md</td><td>ブラウンフィールドのビジョン例（最小版）</td></tr>
+          <tr><td>example-minimal-tech-env-brownfield.md</td><td>ブラウンフィールドのテクニカル環境例（最小版）</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <p>AI-DLC インプット準備ガイド（ビジュアル版） — inputs-quickstart.md の日本語解説</p>
+  <p style="margin-top:4px; font-size:0.78rem;">原文: https://github.com/awslabs/aidlc-workflows/blob/main/docs/writing-inputs/inputs-quickstart.md</p>
+</footer>
+
+<script>
+function toggle(box) {
+  box.classList.toggle('checked');
+  const label = box.nextElementSibling;
+  label.classList.toggle('done');
+}
+</script>
+</body>
+</html>

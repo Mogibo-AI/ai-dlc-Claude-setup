@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI-DLC 完全ガイド（ビジュアル版）</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;
+      background: #f5f7fa;
+      color: #333;
+      line-height: 1.7;
+    }
+
+    /* ====== HERO ====== */
+    .hero {
+      background: linear-gradient(135deg, #1a237e 0%, #1565c0 50%, #0288d1 100%);
+      color: #fff;
+      padding: 60px 24px 48px;
+      text-align: center;
+    }
+    .hero h1 { font-size: 2.4rem; font-weight: 700; margin-bottom: 12px; }
+    .hero .subtitle { font-size: 1.15rem; opacity: 0.88; max-width: 640px; margin: 0 auto 24px; }
+    .hero .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.4);
+      border-radius: 20px;
+      padding: 4px 16px;
+      font-size: 0.85rem;
+    }
+
+    /* ====== CONTAINER ====== */
+    .container { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+    /* ====== SECTION ====== */
+    section { padding: 48px 0; }
+    .section-title {
+      font-size: 1.55rem;
+      font-weight: 700;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-title .icon { font-size: 1.6rem; }
+
+    /* ====== PHASE FLOW ====== */
+    .phase-flow {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      align-items: center;
+      margin: 32px 0;
+    }
+    .phase-box {
+      width: 100%;
+      max-width: 640px;
+      border-radius: 12px;
+      padding: 24px 28px;
+      position: relative;
+    }
+    .phase-box.inception  { background: #e3f2fd; border: 2px solid #1565c0; }
+    .phase-box.construction { background: #e8f5e9; border: 2px solid #2e7d32; }
+    .phase-box.operations { background: #fff9c4; border: 2px dashed #f57f17; opacity: 0.8; }
+    .phase-box h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+    .phase-box.inception h3  { color: #1565c0; }
+    .phase-box.construction h3 { color: #2e7d32; }
+    .phase-box.operations h3 { color: #f57f17; }
+    .phase-box p { font-size: 0.9rem; color: #555; }
+    .phase-arrow {
+      font-size: 2rem;
+      color: #999;
+      line-height: 1;
+      margin: 4px 0;
+    }
+    .phase-label {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
+    .phase-box.inception .phase-label  { background: #1565c0; color: #fff; }
+    .phase-box.construction .phase-label { background: #2e7d32; color: #fff; }
+    .phase-box.operations .phase-label { background: #f57f17; color: #fff; }
+
+    /* ====== TABS ====== */
+    .tab-nav {
+      display: flex;
+      gap: 4px;
+      border-bottom: 2px solid #ddd;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      padding: 10px 20px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border-radius: 6px 6px 0 0;
+      color: #555;
+      font-family: inherit;
+      transition: background 0.15s;
+    }
+    .tab-btn:hover { background: #eee; }
+    .tab-btn.active {
+      background: #1565c0;
+      color: #fff;
+      font-weight: 700;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ====== CARDS ====== */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      border-left: 4px solid #ccc;
+    }
+    .card.always { border-left-color: #2e7d32; }
+    .card.conditional { border-left-color: #f57f17; }
+    .card h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 6px; }
+    .card p { font-size: 0.85rem; color: #666; }
+    .badge-always {
+      display: inline-block;
+      font-size: 0.7rem;
+      background: #e8f5e9;
+      color: #2e7d32;
+      border: 1px solid #a5d6a7;
+      border-radius: 4px;
+      padding: 1px 6px;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+    .badge-cond {
+      display: inline-block;
+      font-size: 0.7rem;
+      background: #fff3e0;
+      color: #e65100;
+      border: 1px solid #ffcc80;
+      border-radius: 4px;
+      padding: 1px 6px;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    /* ====== ACCORDION ====== */
+    .accordion { margin-bottom: 12px; border-radius: 8px; overflow: hidden; border: 1px solid #ddd; }
+    .accordion-header {
+      background: #fff;
+      padding: 14px 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 0.95rem;
+      user-select: none;
+      transition: background 0.15s;
+    }
+    .accordion-header:hover { background: #f0f4f8; }
+    .accordion-body {
+      display: none;
+      padding: 16px 18px;
+      background: #fafafa;
+      font-size: 0.9rem;
+      color: #555;
+      border-top: 1px solid #eee;
+    }
+    .accordion-body.open { display: block; }
+    .accordion-arrow { transition: transform 0.2s; font-size: 0.8rem; color: #888; }
+    .accordion-arrow.open { transform: rotate(180deg); }
+
+    /* ====== DIRECTORY TREE ====== */
+    .dir-tree {
+      background: #1e1e1e;
+      color: #d4d4d4;
+      border-radius: 10px;
+      padding: 24px;
+      font-family: "Courier New", monospace;
+      font-size: 0.85rem;
+      line-height: 1.9;
+      overflow-x: auto;
+    }
+    .dir-tree .dir { color: #569cd6; }
+    .dir-tree .file { color: #ce9178; }
+    .dir-tree .comment { color: #6a9955; }
+
+    /* ====== RULES ====== */
+    .rules-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .rule-item {
+      background: #fff;
+      border-radius: 10px;
+      padding: 18px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.07);
+      display: flex;
+      gap: 12px;
+    }
+    .rule-icon { font-size: 1.5rem; flex-shrink: 0; }
+    .rule-title { font-weight: 700; font-size: 0.9rem; margin-bottom: 4px; }
+    .rule-desc { font-size: 0.82rem; color: #666; }
+
+    /* ====== WARNING ====== */
+    .warn-box {
+      background: #fff3e0;
+      border: 1px solid #ffcc80;
+      border-left: 4px solid #ef6c00;
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin: 12px 0;
+      font-size: 0.9rem;
+    }
+    .warn-box strong { color: #bf360c; }
+
+    /* ====== TABLE ====== */
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th { background: #1565c0; color: #fff; padding: 10px 14px; text-align: left; }
+    td { padding: 9px 14px; border-bottom: 1px solid #eee; }
+    tr:nth-child(even) td { background: #f5f7fa; }
+
+    /* ====== FOOTER ====== */
+    footer {
+      background: #263238;
+      color: #b0bec5;
+      text-align: center;
+      padding: 24px;
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 600px) {
+      .hero h1 { font-size: 1.7rem; }
+      .card-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>AI-DLC 完全ガイド</h1>
+  <p class="subtitle">AI駆動開発ライフサイクル（AI-Driven Development Life Cycle）の仕組みと使い方をわかりやすく解説します</p>
+  <span class="badge">CLAUDE.md + .aidlc-rule-details 日本語ビジュアル版</span>
+</div>
+
+<div class="container">
+
+  <!-- WHAT IS AI-DLC -->
+  <section>
+    <h2 class="section-title"><span class="icon">💡</span>AI-DLC とは？</h2>
+    <div class="rules-list">
+      <div class="rule-item">
+        <span class="rule-icon">🤖</span>
+        <div>
+          <div class="rule-title">AIがガイドする開発ワークフロー</div>
+          <div class="rule-desc">ソフトウェア開発をプランニング→設計→実装の流れで、AIが段階的にサポートします。</div>
+        </div>
+      </div>
+      <div class="rule-item">
+        <span class="rule-icon">⚡</span>
+        <div>
+          <div class="rule-title">完全適応型</div>
+          <div class="rule-desc">必要なステージだけを自動判断・実行。シンプルな変更は素早く、複雑な変更には完全なサポートを。</div>
+        </div>
+      </div>
+      <div class="rule-item">
+        <span class="rule-icon">🔍</span>
+        <div>
+          <div class="rule-title">透明性と制御</div>
+          <div class="rule-desc">実行前に計画を提示し、ユーザーが承認・変更できます。すべての決定を記録します。</div>
+        </div>
+      </div>
+      <div class="rule-item">
+        <span class="rule-icon">📝</span>
+        <div>
+          <div class="rule-title">完全な監査証跡</div>
+          <div class="rule-desc">すべてのユーザー入力とAIの応答が audit.md に記録されます。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 PHASE FLOW -->
+  <section style="background:#fff; border-radius:12px; padding:40px 32px; box-shadow:0 2px 12px rgba(0,0,0,0.07);">
+    <h2 class="section-title"><span class="icon">🔄</span>3フェーズの全体フロー</h2>
+    <div class="phase-flow">
+      <div style="text-align:center; font-size:0.9rem; color:#666; margin-bottom:8px;">ユーザーリクエスト ▼</div>
+      <div class="phase-box inception">
+        <span class="phase-label">フェーズ 1</span>
+        <h3>🔵 INCEPTION PHASE（計画フェーズ）</h3>
+        <p><strong>目的</strong>: 何を作るか・なぜ作るかを決める</p>
+        <p style="margin-top:8px; font-size:0.85rem;">ワークスペース検出 → 要件分析 → ユーザーストーリー → ワークフロープランニング → アプリケーション設計 → ユニット生成</p>
+      </div>
+      <div class="phase-arrow">▼</div>
+      <div class="phase-box construction">
+        <span class="phase-label">フェーズ 2</span>
+        <h3>🟢 CONSTRUCTION PHASE（構築フェーズ）</h3>
+        <p><strong>目的</strong>: どのように作るかを決めて実装する</p>
+        <p style="margin-top:8px; font-size:0.85rem;">（各ユニットで繰り返し）機能設計 → NFR要件 → NFR設計 → インフラ設計 → コード生成 → ビルドとテスト</p>
+      </div>
+      <div class="phase-arrow">▼</div>
+      <div class="phase-box operations">
+        <span class="phase-label">フェーズ 3</span>
+        <h3>🟡 OPERATIONS PHASE（運用フェーズ）</h3>
+        <p><strong>現状</strong>: 将来のデプロイ・監視ワークフロー用プレースホルダー</p>
+      </div>
+      <div style="text-align:center; font-size:0.9rem; color:#666; margin-top:8px;">▼ 完了</div>
+    </div>
+  </section>
+
+  <!-- PHASE DETAILS -->
+  <section>
+    <h2 class="section-title"><span class="icon">📋</span>フェーズ詳細</h2>
+
+    <div class="tab-nav">
+      <button class="tab-btn active" onclick="switchTab(event, 'inception')">🔵 INCEPTION</button>
+      <button class="tab-btn" onclick="switchTab(event, 'construction')">🟢 CONSTRUCTION</button>
+      <button class="tab-btn" onclick="switchTab(event, 'rules')">📌 共通ルール</button>
+    </div>
+
+    <!-- INCEPTION TAB -->
+    <div class="tab-panel active" id="tab-inception">
+      <p style="margin-bottom:20px; color:#555; font-size:0.9rem;">計画フェーズのステージ一覧。<span style="color:#2e7d32;font-weight:700;">緑枠</span>は常に実行、<span style="color:#e65100;font-weight:700;">橙枠</span>は条件付き。</p>
+      <div class="card-grid">
+        <div class="card always">
+          <span class="badge-always">常に実行</span>
+          <h4>🔍 ワークスペース検出</h4>
+          <p>新規プロジェクト（グリーンフィールド）か既存プロジェクト（ブラウンフィールド）かを判定し、前回の作業があれば再開します。</p>
+        </div>
+        <div class="card conditional">
+          <span class="badge-cond">条件付き（ブラウンフィールドのみ）</span>
+          <h4>🔄 リバースエンジニアリング</h4>
+          <p>既存コードベースを分析して、ビジネス概要・アーキテクチャ・API・依存関係などをドキュメント化します。</p>
+        </div>
+        <div class="card always">
+          <span class="badge-always">常に実行（深さ適応型）</span>
+          <h4>📄 要件分析</h4>
+          <p>ユーザーの意図を分析し、機能・非機能要件を定義します。複雑さに応じて最小/標準/包括の深さで実行されます。</p>
+        </div>
+        <div class="card conditional">
+          <span class="badge-cond">条件付き（インテリジェント評価）</span>
+          <h4>📖 ユーザーストーリー</h4>
+          <p>ユーザーストーリーとペルソナを作成します。新しいユーザー向け機能や複数ユーザータイプが関与する場合に実行。</p>
+        </div>
+        <div class="card always">
+          <span class="badge-always">常に実行</span>
+          <h4>🗺 ワークフロープランニング</h4>
+          <p>どのステージを実行しどれをスキップするかの実行計画を作成します。ユーザーが承認・変更できます。</p>
+        </div>
+        <div class="card conditional">
+          <span class="badge-cond">条件付き</span>
+          <h4>🏗 アプリケーション設計</h4>
+          <p>新しいコンポーネントやサービスが必要な場合、高レベルのコンポーネント設計を行います。</p>
+        </div>
+        <div class="card conditional">
+          <span class="badge-cond">条件付き</span>
+          <h4>📦 ユニット生成</h4>
+          <p>複雑なシステムを複数の作業単位（ユニット）に分解します。単純な変更ではスキップされます。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONSTRUCTION TAB -->
+    <div class="tab-panel" id="tab-construction">
+      <p style="margin-bottom:20px; color:#555; font-size:0.9rem;">各ユニットに対して以下のステージを順番に実行します。コード生成とビルドテストは常に実行されます。</p>
+
+      <div style="background:#f3faf3; border:1px solid #a5d6a7; border-radius:10px; padding:16px 20px; margin-bottom:20px; font-size:0.9rem;">
+        <strong>🔁 ユニットごとのループ:</strong> 1つのユニットを完全に（設計 → コード）完了してから次のユニットへ進みます。
+      </div>
+
+      <div class="card-grid">
+        <div class="card conditional">
+          <span class="badge-cond">条件付き（ユニットごと）</span>
+          <h4>🧩 機能設計</h4>
+          <p>技術に依存しないビジネスロジックの設計。新しいデータモデルや複雑なビジネスルールがある場合に実行。</p>
+        </div>
+        <div class="card conditional">
+          <span class="badge-cond">条件付き（ユニットごと）</span>
+          <h4>⚡ NFR要件</h4>
+          <p>パフォーマンス・セキュリティ・スケーラビリティなどの非機能要件を定義し、技術スタックを選定します。</p>
+        </div>
+        <div class="card conditional">
+          <span class="badge-cond">条件付き（ユニットごと）</span>
+          <h4>🛡 NFR設計</h4>
+          <p>NFRパターンを実装設計に組み込みます。NFR要件が実行された場合のみ実行。</p>
+        </div>
+        <div class="card conditional">
+          <span class="badge-cond">条件付き（ユニットごと）</span>
+          <h4>☁️ インフラ設計</h4>
+          <p>実際のクラウドサービスへのマッピング。デプロイアーキテクチャが必要な場合に実行。</p>
+        </div>
+        <div class="card always">
+          <span class="badge-always">常に実行（ユニットごと）</span>
+          <h4>💻 コード生成</h4>
+          <p><strong>Part 1（プランニング）</strong>: 詳細なコード生成計画を作成しユーザー承認を得る<br><strong>Part 2（生成）</strong>: 承認計画に従いコード・テスト・成果物を生成する</p>
+        </div>
+        <div class="card always">
+          <span class="badge-always">常に実行（全ユニット完了後）</span>
+          <h4>🧪 ビルドとテスト</h4>
+          <p>全ユニット完了後に実行。ビルド手順書、ユニットテスト・統合テスト・パフォーマンステストの手順書を生成。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- RULES TAB -->
+    <div class="tab-panel" id="tab-rules">
+      <p style="margin-bottom:20px; color:#555; font-size:0.9rem;">すべてのフェーズ・ステージに適用される共通ルール（必須）。</p>
+
+      <div class="accordion">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <span>📁 ルール詳細ファイルの読み込み（必須）</span>
+          <span class="accordion-arrow">▼</span>
+        </div>
+        <div class="accordion-body">
+          ワークフロー開始時に以下のディレクトリを順に確認し、最初に見つかったものを使用します：
+          <ul style="margin-top:8px; padding-left:20px;">
+            <li><code>.aidlc-rule-details/</code> ← このセットアップ</li>
+            <li><code>.aidlc/aidlc-rules/aws-aidlc-rule-details/</code></li>
+            <li><code>.kiro/aws-aidlc-rule-details/</code></li>
+            <li><code>.amazonq/aws-aidlc-rule-details/</code></li>
+          </ul>
+          <p style="margin-top:10px;">必ず読み込むファイル: <code>common/process-overview.md</code>, <code>common/session-continuity.md</code>, <code>common/content-validation.md</code>, <code>common/question-format-guide.md</code></p>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <span>❓ 質問のフォーマット（必須）</span>
+          <span class="accordion-arrow">▼</span>
+        </div>
+        <div class="accordion-body">
+          <div class="warn-box"><strong>重要</strong>: 質問はチャットで直接行わず、必ず専用の Markdown ファイルに記述します。</div>
+          <p style="margin-top:10px;">質問ファイルの形式:</p>
+          <pre style="background:#1e1e1e; color:#d4d4d4; border-radius:6px; padding:12px; margin-top:8px; font-size:0.8rem; overflow-x:auto;">## 質問 1
+質問テキスト
+
+A) 選択肢1
+B) 選択肢2
+C) 選択肢3
+X) その他（[Answer]タグの後に説明）
+
+[Answer]: </pre>
+          <ul style="margin-top:10px; padding-left:20px; font-size:0.88rem;">
+            <li>「その他」は必ず最後の選択肢として含める（必須）</li>
+            <li>回答後、矛盾・曖昧さを検出して確認質問ファイルを作成する</li>
+            <li>矛盾が解消されるまで次のステージへ進まない</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <span>✅ コンテンツ検証（必須）</span>
+          <span class="accordion-arrow">▼</span>
+        </div>
+        <div class="accordion-body">
+          ファイルを作成する前に以下を検証します：
+          <ul style="margin-top:8px; padding-left:20px; font-size:0.88rem;">
+            <li>Mermaid ダイアグラムの構文チェック</li>
+            <li>ASCII アート: 使用文字は <code>+ - | ^ v &lt; &gt;</code> のみ、全行同じ文字数</li>
+            <li>Unicode のボックス描画文字（<code>─ │</code> 等）は使用禁止</li>
+            <li>コードブロックの正しいフォーマット</li>
+            <li>特殊文字のエスケープ</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <span>📊 深さレベル（適応型）</span>
+          <span class="accordion-arrow">▼</span>
+        </div>
+        <div class="accordion-body">
+          <table>
+            <thead><tr><th>深さ</th><th>説明</th><th>使用ケース</th></tr></thead>
+            <tbody>
+              <tr><td>最小（Minimal）</td><td>必須情報のみ、簡潔な成果物</td><td>バグ修正、単純な変更</td></tr>
+              <tr><td>標準（Standard）</td><td>標準的な成果物、通常の詳細</td><td>典型的なプロジェクト</td></tr>
+              <tr><td>包括（Comprehensive）</td><td>完全な詳細、すべての成果物</td><td>複雑・高リスクな変更</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <span>📝 監査ログ（必須）</span>
+          <span class="accordion-arrow">▼</span>
+        </div>
+        <div class="accordion-body">
+          <p><code>aidlc-docs/audit.md</code> にすべての操作を記録します。</p>
+          <div class="warn-box" style="margin-top:10px;"><strong>重要</strong>: audit.md は上書き禁止。必ず追記（Edit/Append）する。</div>
+          <p style="margin-top:10px;">記録内容: タイムスタンプ（ISO 8601）、ユーザーの完全入力（要約不可）、AIの応答、コンテキスト</p>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <span>☑️ チェックボックス管理（必須）</span>
+          <span class="accordion-arrow">▼</span>
+        </div>
+        <div class="accordion-body">
+          計画ファイルのステップを完了したら、<strong>同じインタラクション内で即座に</strong>チェックボックスを更新します。バッチ更新は禁止。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIRECTORY STRUCTURE -->
+  <section>
+    <h2 class="section-title"><span class="icon">📁</span>ディレクトリ構造</h2>
+    <div class="dir-tree">
+      <div><span class="comment"># ワークスペースルート</span></div>
+      <div class="dir">project-root/</div>
+      <div>├── <span class="comment"># ↑ アプリケーションコードはここ（aidlc-docs/には置かない）</span></div>
+      <div>│</div>
+      <div>├── <span class="dir">aidlc-docs/</span>  <span class="comment"># ドキュメントのみ</span></div>
+      <div>│   ├── <span class="dir">inception/</span>  <span class="comment"># INCEPTION フェーズの成果物</span></div>
+      <div>│   │   ├── <span class="dir">plans/</span></div>
+      <div>│   │   ├── <span class="dir">reverse-engineering/</span>  <span class="comment"># ブラウンフィールドのみ</span></div>
+      <div>│   │   ├── <span class="dir">requirements/</span></div>
+      <div>│   │   ├── <span class="dir">user-stories/</span></div>
+      <div>│   │   └── <span class="dir">application-design/</span></div>
+      <div>│   ├── <span class="dir">construction/</span>  <span class="comment"># CONSTRUCTION フェーズの成果物</span></div>
+      <div>│   │   ├── <span class="dir">plans/</span></div>
+      <div>│   │   ├── <span class="dir">{ユニット名}/</span></div>
+      <div>│   │   │   ├── <span class="dir">functional-design/</span></div>
+      <div>│   │   │   ├── <span class="dir">nfr-requirements/</span></div>
+      <div>│   │   │   ├── <span class="dir">nfr-design/</span></div>
+      <div>│   │   │   ├── <span class="dir">infrastructure-design/</span></div>
+      <div>│   │   │   └── <span class="dir">code/</span>  <span class="comment"># Markdownサマリーのみ</span></div>
+      <div>│   │   └── <span class="dir">build-and-test/</span></div>
+      <div>│   ├── <span class="dir">operations/</span>  <span class="comment"># プレースホルダー</span></div>
+      <div>│   ├── <span class="file">aidlc-state.md</span>  <span class="comment"># ワークフローの状態</span></div>
+      <div>│   └── <span class="file">audit.md</span>  <span class="comment"># 全インタラクションの記録</span></div>
+      <div>│</div>
+      <div>└── <span class="dir">.aidlc-rule-details/</span>  <span class="comment"># ルール詳細ファイル</span></div>
+      <div>    ├── <span class="dir">common/</span>  <span class="comment"># 共通ルール</span></div>
+      <div>    ├── <span class="dir">inception/</span></div>
+      <div>    ├── <span class="dir">construction/</span></div>
+      <div>    ├── <span class="dir">operations/</span></div>
+      <div>    └── <span class="dir">extensions/</span>  <span class="comment"># オプション拡張</span></div>
+    </div>
+  </section>
+
+  <!-- EXTENSIONS -->
+  <section>
+    <h2 class="section-title"><span class="icon">🔌</span>拡張機能（オプション）</h2>
+    <div class="rules-list">
+      <div class="card" style="border-left-color:#e53935;">
+        <h4>🔒 セキュリティベースライン拡張</h4>
+        <p style="font-size:0.85rem; margin-top:6px;">本番グレードアプリケーションに推奨。ワークフロー開始時に有効にするかどうかを確認します。</p>
+        <p style="font-size:0.8rem; color:#888; margin-top:8px;">ファイル: <code>extensions/security/baseline/</code></p>
+      </div>
+      <div class="card" style="border-left-color:#7b1fa2;">
+        <h4>🧪 プロパティベーステスト拡張</h4>
+        <p style="font-size:0.85rem; margin-top:6px;">ビジネスロジック・データ変換・シリアライゼーションを持つプロジェクトに推奨。</p>
+        <p style="font-size:0.8rem; color:#888; margin-top:8px;">ファイル: <code>extensions/testing/property-based/</code></p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <p>AI-DLC 完全ガイド（ビジュアル版）— CLAUDE.md + .aidlc-rule-details の日本語解説</p>
+</footer>
+
+<script>
+function switchTab(e, id) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  e.currentTarget.classList.add('active');
+  document.getElementById('tab-' + id).classList.add('active');
+}
+
+function toggleAccordion(header) {
+  const body = header.nextElementSibling;
+  const arrow = header.querySelector('.accordion-arrow');
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  arrow.classList.toggle('open', !isOpen);
+}
+</script>
+</body>
+</html>
